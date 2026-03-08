@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رمزارزپلاس - داشبورد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===== CSS VARIABLES ===== */
+:root {
+  --background: #f7f8fc;
+  --foreground: #1a1c2e;
+  --card: #ffffff;
+  --card-foreground: #1a1c2e;
+  --primary: #4f6ef7;
+  --primary-foreground: #ffffff;
+  --secondary: #f0f1f8;
+  --secondary-foreground: #3a3d5c;
+  --muted: #eef0f8;
+  --muted-foreground: #7b7f9e;
+  --border: #e8eaf5;
+  --ring: #4f6ef7;
+  --radius: 1.25rem;
+  --glass-bg: rgba(255,255,255,0.65);
+  --glass-border: rgba(255,255,255,0.5);
+  --glass-shadow: rgba(0,0,0,0.06);
+  --glass-blur: 40px;
+  --risk-high: #e05555;
+  --risk-high-bg: #fef2f2;
+  --risk-mid: #d97706;
+  --risk-mid-bg: #fffbeb;
+  --risk-low: #16a34a;
+  --risk-low-bg: #f0fdf4;
+  --mesh-1: rgba(139,92,246,0.25);
+  --mesh-2: rgba(59,130,246,0.2);
+  --mesh-3: rgba(20,184,166,0.18);
+  --mesh-4: rgba(251,146,60,0.15);
+}
+
+.dark {
+  --background: #0f1117;
+  --foreground: #e8eaf5;
+  --card: #161922;
+  --card-foreground: #e8eaf5;
+  --primary: #7c9fff;
+  --primary-foreground: #0f1117;
+  --secondary: #1e2235;
+  --secondary-foreground: #c8ccee;
+  --muted: #191e2f;
+  --muted-foreground: #8088b0;
+  --border: #2a3050;
+  --ring: #7c9fff;
+  --glass-bg: rgba(20,25,45,0.65);
+  --glass-border: rgba(255,255,255,0.1);
+  --glass-shadow: rgba(0,0,0,0.3);
+  --risk-high: #f87171;
+  --risk-high-bg: #2d1b1b;
+  --risk-mid: #fbbf24;
+  --risk-mid-bg: #2d2210;
+  --risk-low: #4ade80;
+  --risk-low-bg: #0f2d1b;
+}
+
+/* ===== BASE RESET ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; }
+body {
+  font-family: 'Vazirmatn', system-ui, sans-serif;
+  background: var(--background);
+  color: var(--foreground);
+  min-height: 100vh;
+  direction: rtl;
+  text-align: right;
+}
+
+/* ===== MESH GRADIENT ===== */
+.mesh-gradient {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(ellipse at 15% 20%, var(--mesh-1) 0%, transparent 50%),
+    radial-gradient(ellipse at 85% 75%, var(--mesh-2) 0%, transparent 50%),
+    radial-gradient(ellipse at 60% 10%, var(--mesh-3) 0%, transparent 45%),
+    radial-gradient(ellipse at 10% 85%, var(--mesh-4) 0%, transparent 45%);
+  background-attachment: fixed;
+}
+
+/* ===== GLASS ===== */
+.liquid-glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 8px 32px var(--glass-shadow), inset 0 1px 0 rgba(255,255,255,0.15);
+}
+
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 24px var(--glass-shadow), inset 0 1px 0 rgba(255,255,255,0.12);
+}
+
+/* ===== LAYOUT ===== */
+#app { min-height: 100vh; display: flex; flex-direction: column; }
+
+header {
+  position: sticky; top: 0; z-index: 50;
+  height: 64px; display: flex; align-items: center;
+  padding: 0 24px; gap: 16px;
+}
+
+.brand { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.brand-icon {
+  width: 36px; height: 36px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 60%, transparent));
+  display: flex; align-items: center; justify-content: center;
+}
+.brand-name { font-size: 1.1rem; font-weight: 700; color: var(--foreground); }
+
+.search-bar {
+  flex: 1; max-width: 380px; margin: 0 auto;
+}
+.search-input {
+  width: 100%; padding: 8px 14px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.search-input::placeholder { color: var(--muted-foreground); }
+.search-input:focus { border-color: var(--primary); }
+
+.header-actions { display: flex; align-items: center; gap: 12px; }
+.btn-pill {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: 999px;
+  font-family: inherit; font-size: 0.8rem; font-weight: 500;
+  cursor: pointer; border: none;
+  transition: all 0.2s;
+}
+.btn-pill-primary {
+  background: var(--primary); color: var(--primary-foreground);
+}
+.btn-pill-primary:hover { opacity: 0.9; transform: scale(1.02); }
+
+.btn-icon {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  cursor: pointer; transition: transform 0.2s;
+}
+.btn-icon:hover { transform: scale(1.05); }
+
+main {
+  height: calc(100vh - 64px);
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  overflow: hidden;
+}
+
+/* ===== EXPLORER PANEL ===== */
+.explorer {
+  display: grid;
+  grid-template-columns: 40% 60%;
+  height: 100%;
+  overflow: hidden;
+  border-right: 1px solid rgba(255,255,255,0.1);
+}
+
+/* ===== FEED ===== */
+.feed-wrapper {
+  position: relative; height: 100%; overflow: hidden;
+  background: #0f172a;
+}
+
+.feed-slides {
+  position: absolute; inset: 0;
+  transition: transform 0.5s cubic-bezier(0.4,0,0.2,1);
+}
+
+.slide {
+  width: 100%; height: 100%;
+  position: relative; overflow: hidden;
+  cursor: pointer;
+}
+
+.slide-img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.slide-placeholder {
+  width: 100%; height: 100%;
+  background: linear-gradient(135deg, #1e293b, #0f172a);
+  display: flex; align-items: center; justify-content: center;
+  color: #475569; font-size: 0.875rem;
+}
+
+.risk-badge {
+  position: absolute; top: 16px; left: 16px; z-index: 10;
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 999px;
+  font-size: 0.75rem; font-weight: 500;
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.risk-high { background: rgba(224,85,85,0.8); color: white; }
+.risk-caution { background: rgba(217,119,6,0.8); color: white; }
+.risk-safe { background: rgba(22,163,74,0.8); color: white; }
+
+.slide-caption {
+  position: absolute; bottom: 0; left: 0; right: 0; z-index: 10;
+}
+.caption-gradient {
+  height: 96px;
+  background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+}
+.caption-content {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 12px 16px;
+  backdrop-filter: blur(12px);
+  background: rgba(0,0,0,0.3);
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+.caption-user { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.caption-avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.2);
+  object-fit: cover;
+}
+.caption-username { color: white; font-weight: 600; font-size: 0.875rem; }
+.caption-text {
+  color: rgba(255,255,255,0.8); font-size: 0.75rem;
+  line-height: 1.5;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.feed-nav {
+  position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 8px; z-index: 20;
+}
+.nav-btn {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: rgba(0,0,0,0.4); backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: white; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s; font-size: 18px;
+}
+.nav-btn:hover:not(:disabled) { background: rgba(255,255,255,0.2); }
+.nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.feed-dots {
+  position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 6px; z-index: 20;
+}
+.dot {
+  width: 8px; height: 8px; border-radius: 999px;
+  background: rgba(255,255,255,0.4);
+  cursor: pointer; transition: all 0.3s; border: none;
+}
+.dot.active { width: 24px; background: white; }
+
+/* ===== FILTER BAR ===== */
+.filter-bar {
+  position: absolute; top: 16px; right: 16px; z-index: 20;
+  display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+}
+
+.filter-pill {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 16px; border-radius: 999px;
+  background: rgba(255,255,255,0.5);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.3);
+  font-size: 0.8rem; font-weight: 500;
+  cursor: pointer; color: var(--foreground);
+  transition: all 0.2s; font-family: inherit;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+}
+.dark .filter-pill {
+  background: rgba(255,255,255,0.1);
+  border-color: rgba(255,255,255,0.1);
+  color: var(--foreground);
+}
+.filter-pill:hover { transform: scale(1.05); }
+.filter-pill-label { color: var(--muted-foreground); }
+.filter-pill-value { font-weight: 700; }
+.filter-pill-value.high { color: var(--risk-high); }
+.filter-pill-value.mid { color: var(--risk-mid); }
+.filter-pill-value.low { color: var(--risk-low); }
+
+.filter-dropdown {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 6px;
+  display: flex; flex-wrap: wrap; gap: 4px;
+  justify-content: flex-end;
+  box-shadow: 0 8px 32px var(--glass-shadow);
+  max-width: 320px;
+}
+
+.filter-option {
+  padding: 6px 14px; border-radius: 10px;
+  font-size: 0.8rem; font-weight: 500;
+  cursor: pointer; border: none; background: transparent;
+  color: var(--muted-foreground);
+  font-family: inherit;
+  transition: all 0.15s;
+  display: flex; align-items: center; gap: 6px;
+}
+.filter-option:hover { color: var(--foreground); background: rgba(255,255,255,0.3); }
+.filter-option.active {
+  background: rgba(255,255,255,0.7); color: var(--foreground);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.dark .filter-option.active {
+  background: rgba(255,255,255,0.15);
+}
+.filter-count {
+  padding: 2px 8px; border-radius: 6px;
+  font-size: 0.7rem; font-weight: 700;
+  background: var(--primary); color: var(--primary-foreground);
+}
+
+/* ===== ANALYSIS PANEL ===== */
+.analysis-panel {
+  height: 100%; overflow-y: auto;
+  background: rgba(255,255,255,0.2);
+  backdrop-filter: blur(8px);
+  padding: 16px;
+}
+.dark .analysis-panel { background: rgba(0,0,0,0.15); }
+
+.analysis-empty {
+  height: 100%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center; padding: 32px;
+}
+.empty-icon {
+  width: 64px; height: 64px; border-radius: 16px;
+  background: var(--muted); display: flex; align-items: center;
+  justify-content: center; margin-bottom: 16px; font-size: 28px;
+}
+
+.analysis-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.analysis-username { font-size: 1.1rem; font-weight: 700; color: var(--foreground); }
+
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.chip {
+  padding: 4px 12px; border-radius: 999px; font-size: 0.75rem;
+  background: var(--secondary); color: var(--secondary-foreground);
+}
+.chip-warning {
+  background: var(--risk-mid-bg); color: var(--risk-mid);
+}
+.chip-danger { background: var(--risk-high-bg); color: var(--risk-high); }
+
+.score-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+.score-chip {
+  padding: 6px 12px; border-radius: 8px;
+  font-size: 0.75rem; font-weight: 500;
+  display: flex; align-items: center; gap: 6px;
+}
+.score-high { background: var(--risk-high-bg); color: var(--risk-high); }
+.score-mid { background: var(--risk-mid-bg); color: var(--risk-mid); }
+.score-low { background: var(--risk-low-bg); color: var(--risk-low); }
+
+.analysis-section { margin-bottom: 16px; }
+.section-title {
+  font-size: 0.7rem; font-weight: 600; letter-spacing: 0.05em;
+  text-transform: uppercase; color: var(--muted-foreground);
+  display: flex; align-items: center; gap: 6px;
+  margin-bottom: 8px;
+}
+.section-text { font-size: 0.875rem; color: var(--foreground); line-height: 1.7; }
+.section-list { list-style: none; padding: 0; }
+.section-list li {
+  display: flex; gap: 8px; font-size: 0.875rem;
+  color: var(--foreground); line-height: 1.6; margin-bottom: 6px;
+}
+.bullet { color: var(--primary); flex-shrink: 0; margin-top: 2px; }
+.bullet-amber { color: #d97706; }
+
+.flags-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.flag-tag {
+  padding: 4px 10px; border-radius: 8px; font-size: 0.75rem;
+  background: var(--risk-mid-bg); color: var(--risk-mid);
+  border: 1px solid rgba(217,119,6,0.2);
+}
+
+.action-row { display: flex; gap: 8px; padding-top: 8px; }
+.action-btn {
+  flex: 1; padding: 10px 16px; border-radius: 12px;
+  background: var(--glass-bg); backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border);
+  color: var(--foreground); font-size: 0.8rem;
+  font-family: inherit; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  transition: all 0.2s;
+}
+.action-btn:hover { background: rgba(255,255,255,0.8); }
+
+/* ===== RISK PILL IN ANALYSIS ===== */
+.risk-pill {
+  display: flex; align-items: center; gap: 5px;
+  padding: 5px 10px; border-radius: 999px;
+  font-size: 0.75rem; font-weight: 500;
+  flex-shrink: 0;
+}
+.risk-pill-danger { background: var(--risk-high-bg); color: var(--risk-high); }
+.risk-pill-warning { background: var(--risk-mid-bg); color: var(--risk-mid); }
+.risk-pill-success { background: var(--risk-low-bg); color: var(--risk-low); }
+
+/* ===== ASIDE / RADAR PANEL ===== */
+aside {
+  height: 100%; overflow-y: auto;
+  padding: 16px; display: flex; flex-direction: column; gap: 16px;
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(8px);
+}
+.dark aside { background: rgba(0,0,0,0.1); }
+
+/* ===== RADAR ===== */
+.radar-container { position: relative; width: 100%; aspect-ratio: 1; max-width: 280px; margin: 0 auto; }
+canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; border-radius: 50%; }
+.radar-overlay {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  pointer-events: none;
+}
+.user-dot {
+  position: absolute; width: 38px; height: 38px;
+  border-radius: 50%; cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition: all 0.5s; z-index: 10;
+  overflow: hidden;
+}
+.user-dot img { width: 100%; height: 100%; object-fit: cover; }
+.user-dot-label {
+  position: absolute; bottom: -24px; left: 50%; transform: translateX(-50%);
+  white-space: nowrap; background: var(--background);
+  color: var(--foreground); font-size: 0.6rem;
+  padding: 2px 8px; border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  display: none;
+}
+.user-dot.selected .user-dot-label { display: block; }
+
+.activity-section { padding-top: 8px; }
+.live-indicator {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  margin-bottom: 10px;
+}
+.live-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: #ef4444;
+  position: relative;
+}
+.live-dot::after {
+  content: ''; position: absolute; inset: 0;
+  border-radius: 50%; background: #ef4444;
+  animation: ping 1s infinite;
+}
+@keyframes ping {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+
+.activity-items { display: flex; flex-direction: column; gap: 4px; max-height: 110px; overflow: hidden; }
+.activity-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 12px; border-radius: 10px;
+  background: rgba(0,0,0,0.03); font-size: 0.7rem;
+  transition: all 0.4s;
+}
+.dark .activity-item { background: rgba(255,255,255,0.03); }
+.activity-dot {
+  width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+}
+.activity-dot-info { background: #3b82f6; }
+.activity-dot-danger { background: #ef4444; }
+.activity-dot-success { background: #22c55e; }
+.activity-time { color: var(--muted-foreground); font-family: monospace; }
+.activity-text { color: rgba(26,28,46,0.7); }
+.dark .activity-text { color: rgba(232,234,245,0.7); }
+
+/* ===== RISK LIST ===== */
+.risk-list { padding: 12px; }
+.risk-list-title { font-size: 0.875rem; font-weight: 600; margin-bottom: 10px; }
+.risk-user-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; border-radius: 12px;
+  cursor: pointer; transition: all 0.2s;
+  border: none; background: transparent; width: 100%;
+  text-align: right; font-family: inherit;
+}
+.risk-user-row:hover { background: rgba(255,255,255,0.3); }
+.dark .risk-user-row:hover { background: rgba(255,255,255,0.05); }
+.risk-user-row.selected { background: rgba(79,110,247,0.1); }
+.risk-avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  object-fit: cover; flex-shrink: 0;
+}
+.risk-user-info { flex: 1; min-width: 0; }
+.risk-username { font-size: 0.8rem; font-weight: 600; color: var(--foreground); }
+.risk-desc { font-size: 0.7rem; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.risk-score {
+  padding: 4px 10px; border-radius: 8px;
+  font-size: 0.75rem; font-weight: 700;
+}
+
+/* ===== CASE SUMMARY ===== */
+.case-summary-title {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 0.875rem; font-weight: 600; margin-bottom: 10px;
+}
+.case-text { font-size: 0.8rem; color: var(--muted-foreground); }
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.12); border-radius: 999px; }
+.dark ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); }
+
+/* ===== UTILS ===== */
+.icon { display: inline-flex; align-items: center; justify-content: center; }
+.text-muted { color: var(--muted-foreground); }
+.text-sm { font-size: 0.875rem; }
+.text-xs { font-size: 0.75rem; }
+.hidden { display: none; }
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-in { animation: slideIn 0.4s ease; }
+
+/* pulse for radar dots */
+@keyframes radarPulse {
+  0% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -50%) scale(1.2); }
+  100% { transform: translate(-50%, -50%) scale(1); }
+}
+</style>
+</head>
+<body class="mesh-gradient" id="body">
+<div id="app">
+
+<!-- HEADER -->
+<header class="liquid-glass">
+  <div class="brand">
+    <div class="brand-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+      </svg>
+    </div>
+    <span class="brand-name">رمزارزپلاس</span>
+  </div>
+
+  <div class="search-bar">
+    <input class="search-input" type="text" placeholder="جستجوی پیج یا آیدی..." />
+  </div>
+
+  <div class="header-actions">
+    <button class="btn-pill btn-pill-primary">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+      </svg>
+      <span>ارسال درخواست بررسی</span>
+    </button>
+    <button class="btn-icon" id="themeToggle" title="تغییر تم">
+      <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+        <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+      </svg>
+      <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main>
+  <!-- LEFT: EXPLORER -->
+  <div class="explorer">
+
+    <!-- FEED COLUMN -->
+    <div class="feed-wrapper">
+      <div class="feed-slides" id="feedSlides"></div>
+
+      <!-- Navigation -->
+      <div class="feed-nav">
+        <button class="nav-btn" id="prevBtn" disabled>▲</button>
+        <button class="nav-btn" id="nextBtn">▼</button>
+      </div>
+
+      <!-- Dots -->
+      <div class="feed-dots" id="feedDots"></div>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar" id="filterBar">
+        <!-- Risk filter -->
+        <div id="riskFilterContainer"></div>
+        <!-- Category filter -->
+        <div id="catFilterContainer"></div>
+      </div>
+    </div>
+
+    <!-- ANALYSIS COLUMN -->
+    <div class="analysis-panel" id="analysisPanel">
+      <div class="analysis-empty">
+        <div class="empty-icon">📄</div>
+        <p class="text-muted text-sm">پستی انتخاب نشده</p>
+        <p class="text-muted text-xs" style="margin-top:4px;opacity:0.6">روی یک پست کلیک کنید تا تحلیل آن را ببینید</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT: RADAR PANEL -->
+  <aside>
+    <div class="glass-card" style="padding:16px">
+      <div class="radar-container" id="radarContainer">
+        <canvas id="radarCanvas" width="300" height="300"></canvas>
+        <div class="radar-overlay"></div>
+        <!-- User dots injected by JS -->
+      </div>
+
+      <!-- Activity Feed -->
+      <div class="activity-section">
+        <div class="live-indicator">
+          <div class="live-dot"></div>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+          <span style="font-size:0.75rem;color:var(--muted-foreground)">فعالیت زنده رادار</span>
+        </div>
+        <div class="activity-items" id="activityFeed"></div>
+      </div>
+    </div>
+
+    <!-- Risk List -->
+    <div class="glass-card">
+      <div class="risk-list">
+        <h3 class="risk-list-title">پرریسک‌ترین موارد</h3>
+        <div id="riskListContainer"></div>
+      </div>
+    </div>
+
+    <!-- Case Summary -->
+    <div class="glass-card" style="padding:12px 16px">
+      <div class="case-summary-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted-foreground)" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        خلاصه پرونده
+      </div>
+      <p class="case-text" id="caseSummaryText">هیچ پرونده‌ای انتخاب نشده</p>
+    </div>
+  </aside>
+</main>
+</div>
+
+<script>
+// ===== DATA =====
+const posts = [
+  {
+    id: "1",
+    username: "trade_cryptoli",
+    avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop",
+    media_url: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=800&h=1000&fit=crop",
+    caption: "همین الان بزرگ ترین فرصت خرید طلا رو از دست ندید! فقط کامنت بذارید...",
+    assessment: {
+      risk_band: "high_risk", scam_risk: 28, misinfo_risk: 10, yellow_risk: 72,
+      category: "trade_advice", warning_tone: "strong_warning",
+      summary: "پست با تحلیل نقره شروع می‌شود، اما هدف اصلی در پایان گرفتن کامنت و انتقال اطلاعات خرید و فروش به مخاطب است.",
+      secondary_analysis: "در این پست اول درباره نقره صحبت می‌شود، اما بخش مهم آخر این است که گفته شده برای گرفتن نقاط خرید و فروش باید فالو کنید و کامنت بگذارید.",
+      why_flagged: [
+        "در این پست از حس جا ماندن از فرصت بزرگ استفاده شده است.",
+        "گفته شده برای گرفتن نقاط خرید و فروش باید اول فالو و کامنت انجام دهید.",
+        "در خود محتوا مدیریت ریسک و جزئیات کامل اجرای معامله ارائه نشده است."
+      ],
+      what_to_check: [
+        "ببینید آیا نقاط خرید و فروش واقعاً مشخص و قابل بررسی هستند یا فقط برای جمع کردن تعامل وعده داده می‌شوند.",
+        "بررسی کنید آیا حد ضرر، شرایط ابطال تحلیل و افق زمانی هم گفته شده یا نه."
+      ],
+      flags: ["engagement_bait", "yellow_content", "no_risk_management"]
+    }
+  },
+  {
+    id: "2",
+    username: "dr.crybto",
+    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop",
+    media_url: "https://images.unsplash.com/photo-1518546305927-5a555bb7020d?w=800&h=1000&fit=crop",
+    caption: "آموزش ارز دیجیتال برای مبتدیان - قسمت اول",
+    assessment: {
+      risk_band: "safe", scam_risk: 5, misinfo_risk: 8, yellow_risk: 12,
+      category: "education", warning_tone: "neutral",
+      summary: "یک محتوای آموزشی ساده و مفید برای مبتدیان بدون ادعای خاص.",
+      flags: ["no_flag"]
+    }
+  },
+  {
+    id: "3",
+    username: "khanehtrade",
+    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop",
+    media_url: "https://images.unsplash.com/photo-1642790106117-e829e14a795f?w=800&h=1000&fit=crop",
+    caption: "تحلیل تکنیکال بیت‌کوین - سطوح حمایت و مقاومت مهم",
+    assessment: {
+      risk_band: "caution", scam_risk: 15, misinfo_risk: 25, yellow_risk: 45,
+      category: "technical_analysis", warning_tone: "caution",
+      summary: "تحلیل تکنیکال با برخی ادعاهای نادقیق درباره سطوح قیمتی.",
+      flags: ["heavy_promotion"]
+    }
+  },
+  {
+    id: "4",
+    username: "aliakbari.trade",
+    avatar: "https://images.unsplash.com/photo-1599566150163-29194dcabd36?w=100&h=100&fit=crop",
+    media_url: "https://images.unsplash.com/photo-1621761191319-c6fb62004040?w=800&h=1000&fit=crop",
+    caption: "سیگنال خرید فوری! فرصت محدود است!",
+    assessment: {
+      risk_band: "high_risk", scam_risk: 65, misinfo_risk: 40, yellow_risk: 80,
+      category: "trade_advice", warning_tone: "strong_warning",
+      summary: "سیگنال‌دهی بدون پشتوانه و ایجاد فوریت کاذب برای خرید.",
+      flags: ["engagement_bait", "oversimplified_get_rich_claim"]
+    }
+  }
+];
+
+const radarUsers = [
+  { id:"1", username:"trade_cryptoli", avatar:"https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop", riskLevel:"high", angle:45, distance:0.7 },
+  { id:"2", username:"dr.crybto", avatar:"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop", riskLevel:"low", angle:120, distance:0.5 },
+  { id:"3", username:"khanehtrade", avatar:"https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop", riskLevel:"mid", angle:200, distance:0.6 },
+  { id:"4", username:"aliakbari.trade", avatar:"https://images.unsplash.com/photo-1599566150163-29194dcabd36?w=100&h=100&fit=crop", riskLevel:"high", angle:280, distance:0.8 },
+  { id:"5", username:"omidfadavi", avatar:"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop", riskLevel:"mid", angle:330, distance:0.4 },
+  { id:"6", username:"soli_trader", avatar:"https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=100&h=100&fit=crop", riskLevel:"low", angle:160, distance:0.55 }
+];
+
+const riskUsers = [
+  { id:"1", username:"trade_cryptoli", avatar:"https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop", description:"دکتر کریپتو | آموزش ارز دیجیتال", riskScore:88 },
+  { id:"4", username:"aliakbari.trade", avatar:"https://images.unsplash.com/photo-1599566150163-29194dcabd36?w=100&h=100&fit=crop", description:"علی اکبری | آموزش ترید", riskScore:82 },
+  { id:"3", username:"khanehtrade", avatar:"https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop", description:"خانه ترید | دلار و فارکس", riskScore:78 },
+  { id:"5", username:"omidfadavi", avatar:"https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop", description:"امید فدوی | ارز دیجیتال", riskScore:74 },
+  { id:"6", username:"soli_trader", avatar:"https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=100&h=100&fit=crop", description:"علیرضا سلیمانی | تریدر", riskScore:72 }
+];
+
+const categoryMap = {
+  market_commentary:"تحلیل بازار", technical_analysis:"تحلیل تکنیکال",
+  education:"آموزشی", trade_advice:"توصیه معاملاتی", promotion:"تبلیغاتی",
+  news_claim:"ادعای خبری", performance_claim:"ادعای عملکرد", off_topic:"خارج از موضوع", unknown:"نامشخص"
+};
+const warningMap = { neutral:"عادی", caution:"احتیاط", strong_warning:"هشدار قوی" };
+const flagMap = {
+  engagement_bait:"تعامل‌گیری", off_topic:"خارج از موضوع", heavy_promotion:"تبلیغ سنگین",
+  yellow_content:"محتوای زرد", no_risk_management:"بدون مدیریت ریسک",
+  oversimplified_get_rich_claim:"وعده پولدارشدن", no_flag:"بدون فلگ"
+};
+
+// ===== STATE =====
+let currentIndex = 0;
+let selectedPostId = null;
+let isDark = false;
+let sweepAngle = 0;
+let visibleUsers = new Set();
+let riskFilter = "all";
+let catFilter = "";
+let riskFilterOpen = false;
+let catFilterOpen = false;
+
+const riskLevels = [
+  {value:"all", label:"همه", count:null},
+  {value:"high", label:"پرخطر", count:12},
+  {value:"mid", label:"احتیاط", count:28},
+  {value:"low", label:"امن", count:45}
+];
+const categories = [
+  {value:"", label:"همه", count:null},
+  {value:"market_commentary", label:"تحلیل بازار", count:18},
+  {value:"technical_analysis", label:"تحلیل تکنیکال", count:32},
+  {value:"education", label:"آموزشی", count:15},
+  {value:"trade_advice", label:"توصیه معاملاتی", count:8},
+  {value:"promotion", label:"تبلیغاتی", count:12}
+];
+
+let activities = [
+  {time:"12:45", text:"پست جدید @trade_cryptoli تحلیل شد", type:"info"},
+  {time:"12:42", text:"هشدار ریسک بالا برای @aliakbari.trade", type:"danger"},
+  {time:"12:38", text:"بررسی پرونده @khanehtrade تکمیل شد", type:"success"}
+];
+
+// ===== HELPERS =====
+function getRiskBand(post) { return post.assessment?.risk_band || "safe"; }
+
+function riskBadgeClass(band) {
+  if (band === "high_risk") return "risk-badge risk-high";
+  if (band === "caution") return "risk-badge risk-caution";
+  return "risk-badge risk-safe";
+}
+
+function riskBadgeLabel(band) {
+  if (band === "high_risk") return "محتوای پرخطر";
+  if (band === "caution") return "نیازمند احتیاط";
+  return "محتوای امن";
+}
+
+function riskPillClass(band) {
+  if (band === "high_risk") return "risk-pill risk-pill-danger";
+  if (band === "caution") return "risk-pill risk-pill-warning";
+  return "risk-pill risk-pill-success";
+}
+
+function riskPillLabel(band) {
+  if (band === "high_risk") return "محتوای پرخطر";
+  if (band === "caution") return "نیازمند احتیاط";
+  return "محتوای امن";
+}
+
+function scoreClass(v) {
+  if (v >= 70) return "score-chip score-high";
+  if (v >= 40) return "score-chip score-mid";
+  return "score-chip score-low";
+}
+
+function riskScoreClass(score) {
+  if (score >= 80) return "risk-score score-high";
+  if (score >= 60) return "risk-score score-mid";
+  return "risk-score score-low";
+}
+
+function getRadarRingClass(level) {
+  if (level === "high") return "ring-high";
+  if (level === "mid") return "ring-mid";
+  return "ring-low";
+}
+
+function getRadarGlow(level) {
+  if (level === "high") return "rgba(239,68,68,0.6)";
+  if (level === "mid") return "rgba(245,158,11,0.6)";
+  return "rgba(34,197,94,0.6)";
+}
+
+function getRingColor(level) {
+  if (level === "high") return "#ef4444";
+  if (level === "mid") return "#f59e0b";
+  return "#22c55e";
+}
+
+// ===== FEED RENDERING =====
+function renderFeed() {
+  const container = document.getElementById("feedSlides");
+  container.innerHTML = "";
+  container.style.height = `${posts.length * 100}%`;
+
+  posts.forEach((post, i) => {
+    const band = getRiskBand(post);
+    const isActive = selectedPostId === post.id;
+    const div = document.createElement("div");
+    div.className = "slide";
+    div.style.height = `${100 / posts.length}%`;
+    div.innerHTML = `
+      ${post.media_url
+        ? `<img class="slide-img" src="${post.media_url}" alt="${post.caption || 'پست'}" loading="lazy">`
+        : `<div class="slide-placeholder">بدون تصویر</div>`
+      }
+      <div class="${riskBadgeClass(band)}">
+        ${band === "high_risk" ? '⚠' : band === "caution" ? '⚡' : '✓'}
+        ${riskBadgeLabel(band)}
+      </div>
+      <div class="slide-caption">
+        <div class="caption-gradient"></div>
+        <div class="caption-content">
+          <div class="caption-user">
+            ${post.avatar ? `<img class="caption-avatar" src="${post.avatar}" alt="${post.username}">` : ''}
+            <span class="caption-username">@${post.username}</span>
+          </div>
+          ${post.caption ? `<p class="caption-text">${post.caption}</p>` : ''}
+        </div>
+      </div>
+      ${isActive ? '<div style="position:absolute;inset:0;box-shadow:inset 0 0 0 2px rgba(79,110,247,0.5);pointer-events:none"></div>' : ''}
+    `;
+    div.addEventListener("click", () => selectPost(post));
+    container.appendChild(div);
+  });
+
+  // Update slides position
+  container.style.transform = `translateY(-${currentIndex * (100 / posts.length)}%)`;
+
+  // Dots
+  const dotsContainer = document.getElementById("feedDots");
+  dotsContainer.innerHTML = "";
+  posts.slice(0, 5).forEach((_, i) => {
+    const btn = document.createElement("button");
+    btn.className = `dot ${i === currentIndex ? "active" : ""}`;
+    btn.addEventListener("click", () => goToSlide(i));
+    dotsContainer.appendChild(btn);
+  });
+
+  // Nav buttons
+  document.getElementById("prevBtn").disabled = currentIndex === 0;
+  document.getElementById("nextBtn").disabled = currentIndex === posts.length - 1;
+}
+
+function goToSlide(i) {
+  if (i < 0 || i >= posts.length) return;
+  currentIndex = i;
+  selectPost(posts[i]);
+  renderFeed();
+}
+
+// ===== ANALYSIS PANEL =====
+function selectPost(post) {
+  selectedPostId = post.id;
+  renderAnalysis(post);
+  renderRiskList();
+  renderCaseSummary(post);
+}
+
+function renderAnalysis(post) {
+  const panel = document.getElementById("analysisPanel");
+  if (!post) {
+    panel.innerHTML = `<div class="analysis-empty"><div class="empty-icon">📄</div><p class="text-muted text-sm">پستی انتخاب نشده</p></div>`;
+    return;
+  }
+  const a = post.assessment || {};
+  const band = a.risk_band || "safe";
+
+  let flagsHtml = "";
+  if (a.flags && a.flags.length) {
+    flagsHtml = `<div class="glass-card analysis-section" style="padding:12px">
+      <div class="section-title">🚩 فلگ‌ها</div>
+      <div class="flags-row">${a.flags.map(f => `<span class="flag-tag">${flagMap[f] || f}</span>`).join("")}</div>
+    </div>`;
+  }
+
+  let whyHtml = "";
+  if (a.why_flagged && a.why_flagged.length) {
+    whyHtml = `<div class="glass-card analysis-section" style="padding:12px">
+      <div class="section-title">دلایل اصلی فلگ</div>
+      <ul class="section-list">${a.why_flagged.map(r => `<li><span class="bullet">•</span><span>${r}</span></li>`).join("")}</ul>
+    </div>`;
+  }
+
+  let checkHtml = "";
+  if (a.what_to_check && a.what_to_check.length) {
+    checkHtml = `<div class="glass-card analysis-section" style="padding:12px">
+      <div class="section-title">✔ مواردی که باید بررسی شود</div>
+      <ul class="section-list">${a.what_to_check.map(r => `<li><span class="bullet bullet-amber">•</span><span>${r}</span></li>`).join("")}</ul>
+    </div>`;
+  }
+
+  panel.innerHTML = `
+    <div class="analysis-header">
+      <div class="analysis-username">@${post.username}</div>
+      <div class="${riskPillClass(band)}">${riskPillLabel(band)}</div>
+    </div>
+
+    <div class="chip-row">
+      ${a.category ? `<span class="chip">${categoryMap[a.category] || a.category}</span>` : ""}
+      ${a.warning_tone && a.warning_tone !== "neutral"
+        ? `<span class="${a.warning_tone === "strong_warning" ? "chip chip-danger" : "chip chip-warning"}">${warningMap[a.warning_tone]}</span>`
+        : ""}
+    </div>
+
+    <div class="glass-card analysis-section" style="padding:12px">
+      <div class="section-title">📊 امتیازهای ریسک</div>
+      <div class="score-grid">
+        <div class="${scoreClass(a.scam_risk||0)}"><span>کلاهبرداری:</span><strong>${a.scam_risk||0}</strong></div>
+        <div class="${scoreClass(a.misinfo_risk||0)}"><span>اطلاعات غلط:</span><strong>${a.misinfo_risk||0}</strong></div>
+        <div class="${scoreClass(a.yellow_risk||0)}"><span>محتوای زرد:</span><strong>${a.yellow_risk||0}</strong></div>
+      </div>
+    </div>
+
+    ${a.summary ? `<div class="glass-card analysis-section" style="padding:12px">
+      <div class="section-title">📄 خلاصه پست</div>
+      <p class="section-text">${a.summary}</p>
+    </div>` : ""}
+
+    ${a.secondary_analysis ? `<div class="glass-card analysis-section" style="padding:12px">
+      <div class="section-title">تحلیل ثانویه</div>
+      <p class="section-text">${a.secondary_analysis}</p>
+    </div>` : ""}
+
+    ${flagsHtml}
+    ${whyHtml}
+    ${checkHtml}
+
+    <div class="action-row">
+      <button class="action-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        مشاهده پرونده
+      </button>
+      <button class="action-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+        اینستاگرام
+      </button>
+    </div>
+  `;
+}
+
+// ===== FILTER BAR =====
+function renderRiskFilter() {
+  const container = document.getElementById("riskFilterContainer");
+  const selected = riskLevels.find(r => r.value === riskFilter);
+  const valueClass = riskFilter === "high" ? "high" : riskFilter === "mid" ? "mid" : riskFilter === "low" ? "low" : "";
+
+  if (riskFilterOpen) {
+    container.innerHTML = `<div class="filter-dropdown animate-in">
+      ${riskLevels.map(r => `
+        <button class="filter-option ${r.value === riskFilter ? "active" : ""}" data-risk="${r.value}">
+          ${r.label}
+          ${r.count !== null ? `<span class="filter-count">${r.count}</span>` : ""}
+        </button>
+      `).join("")}
+    </div>`;
+    container.querySelectorAll("[data-risk]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        riskFilter = btn.dataset.risk;
+        riskFilterOpen = false;
+        renderRiskFilter();
+      });
+    });
+  } else {
+    container.innerHTML = `<button class="filter-pill" id="riskFilterBtn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+      <span class="filter-pill-label">سطح ریسک:</span>
+      <span class="filter-pill-value ${valueClass}">${selected ? selected.label : "همه"}</span>
+    </button>`;
+    container.querySelector("#riskFilterBtn").addEventListener("click", () => {
+      riskFilterOpen = true;
+      catFilterOpen = false;
+      renderRiskFilter();
+      renderCatFilter();
+    });
+  }
+}
+
+function renderCatFilter() {
+  const container = document.getElementById("catFilterContainer");
+  const selected = categories.find(c => c.value === catFilter);
+
+  if (catFilterOpen) {
+    container.innerHTML = `<div class="filter-dropdown animate-in">
+      ${categories.map(c => `
+        <button class="filter-option ${c.value === catFilter ? "active" : ""}" data-cat="${c.value}">
+          ${c.label}
+          ${c.count !== null ? `<span class="filter-count">${c.count}</span>` : ""}
+        </button>
+      `).join("")}
+    </div>`;
+    container.querySelectorAll("[data-cat]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        catFilter = btn.dataset.cat;
+        catFilterOpen = false;
+        renderCatFilter();
+      });
+    });
+  } else {
+    container.innerHTML = `<button class="filter-pill" id="catFilterBtn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      <span class="filter-pill-label">دسته:</span>
+      <span class="filter-pill-value">${selected ? selected.label : "همه"}</span>
+    </button>`;
+    container.querySelector("#catFilterBtn").addEventListener("click", () => {
+      catFilterOpen = true;
+      riskFilterOpen = false;
+      renderCatFilter();
+      renderRiskFilter();
+    });
+  }
+}
+
+// Close filters on outside click
+document.addEventListener("click", (e) => {
+  const bar = document.getElementById("filterBar");
+  if (bar && !bar.contains(e.target)) {
+    if (riskFilterOpen || catFilterOpen) {
+      riskFilterOpen = false;
+      catFilterOpen = false;
+      renderRiskFilter();
+      renderCatFilter();
+    }
+  }
+});
+
+// ===== RADAR =====
+function renderRadarUsers() {
+  const container = document.getElementById("radarContainer");
+  // Remove old dots
+  container.querySelectorAll(".user-dot").forEach(d => d.remove());
+
+  radarUsers.forEach(user => {
+    const x = 50 + Math.cos(((user.angle - 90) * Math.PI) / 180) * user.distance * 42;
+    const y = 50 + Math.sin(((user.angle - 90) * Math.PI) / 180) * user.distance * 42;
+    const isSelected = selectedPostId === user.id;
+    const isVisible = visibleUsers.has(user.id);
+    const ringColor = getRingColor(user.riskLevel);
+
+    const dot = document.createElement("div");
+    dot.className = `user-dot ${isSelected ? "selected" : ""}`;
+    dot.style.cssText = `
+      left:${x}%; top:${y}%;
+      opacity:${isVisible ? 1 : 0.3};
+      transform:translate(-50%,-50%) scale(${isSelected ? 1.1 : 1});
+      border:3px solid ${ringColor};
+      box-shadow:${isVisible ? `0 0 20px ${getRadarGlow(user.riskLevel)}` : "none"};
+    `;
+    dot.innerHTML = `
+      <img src="${user.avatar}" alt="${user.username}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">
+      <div class="user-dot-label">@${user.username}</div>
+    `;
+    dot.addEventListener("click", () => {
+      const post = posts.find(p => p.id === user.id);
+      if (post) {
+        currentIndex = posts.findIndex(p => p.id === user.id);
+        if (currentIndex < 0) currentIndex = 0;
+        selectPost(post);
+        renderFeed();
+      }
+    });
+    container.appendChild(dot);
+  });
+}
+
+function drawRadar() {
+  const canvas = document.getElementById("radarCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const size = canvas.width;
+  const center = size / 2;
+  const maxRadius = center - 10;
+
+  ctx.clearRect(0, 0, size, size);
+
+  const isDarkMode = document.documentElement.classList.contains("dark");
+  const gridColor = isDarkMode ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)";
+  const sweepColor = isDarkMode ? "rgba(59,130,246,0.6)" : "rgba(37,99,235,0.5)";
+
+  // Grid circles
+  for (let i = 1; i <= 4; i++) {
+    ctx.beginPath();
+    ctx.arc(center, center, (maxRadius / 4) * i, 0, Math.PI * 2);
+    ctx.strokeStyle = gridColor; ctx.lineWidth = 1; ctx.stroke();
+  }
+
+  // Cross lines
+  ctx.beginPath();
+  ctx.moveTo(center - maxRadius, center); ctx.lineTo(center + maxRadius, center);
+  ctx.moveTo(center, center - maxRadius); ctx.lineTo(center, center + maxRadius);
+  ctx.strokeStyle = gridColor; ctx.lineWidth = 1; ctx.stroke();
+
+  // Diagonal lines
+  const d = maxRadius * Math.cos(Math.PI / 4);
+  ctx.beginPath();
+  ctx.moveTo(center-d, center-d); ctx.lineTo(center+d, center+d);
+  ctx.moveTo(center+d, center-d); ctx.lineTo(center-d, center+d);
+  ctx.strokeStyle = gridColor; ctx.lineWidth = 0.5; ctx.stroke();
+
+  // Sweep
+  const sweepRad = (sweepAngle - 90) * (Math.PI / 180);
+  const coneAngle = Math.PI / 6;
+
+  try {
+    const gradient = ctx.createConicGradient(sweepRad - coneAngle, center, center);
+    gradient.addColorStop(0, "transparent");
+    gradient.addColorStop(0.05, sweepColor);
+    gradient.addColorStop(0.1, "transparent");
+    ctx.beginPath();
+    ctx.moveTo(center, center);
+    ctx.arc(center, center, maxRadius, sweepRad - coneAngle, sweepRad + 0.02);
+    ctx.closePath();
+    ctx.fillStyle = gradient;
+    ctx.fill();
+  } catch(e) {
+    // createConicGradient might not be supported everywhere
+  }
+
+  // Sweep line
+  const endX = center + Math.cos(sweepRad) * maxRadius;
+  const endY = center + Math.sin(sweepRad) * maxRadius;
+  const lineGrad = ctx.createLinearGradient(center, center, endX, endY);
+  lineGrad.addColorStop(0, sweepColor);
+  lineGrad.addColorStop(1, "transparent");
+  ctx.beginPath();
+  ctx.moveTo(center, center); ctx.lineTo(endX, endY);
+  ctx.strokeStyle = lineGrad; ctx.lineWidth = 2; ctx.stroke();
+
+  // Center dot
+  ctx.beginPath();
+  ctx.arc(center, center, 4, 0, Math.PI * 2);
+  ctx.fillStyle = isDarkMode ? "#3b82f6" : "#2563eb"; ctx.fill();
+}
+
+// ===== RISK LIST =====
+function renderRiskList() {
+  const container = document.getElementById("riskListContainer");
+  container.innerHTML = riskUsers.map(user => {
+    const selected = selectedPostId === user.id;
+    return `<button class="risk-user-row ${selected ? "selected" : ""}" data-id="${user.id}">
+      <img class="risk-avatar" src="${user.avatar}" alt="${user.username}">
+      <div class="risk-user-info">
+        <div class="risk-username">@${user.username}</div>
+        <div class="risk-desc">${user.description}</div>
+      </div>
+      <div class="${riskScoreClass(user.riskScore)}">${user.riskScore}%</div>
+    </button>`;
+  }).join("");
+
+  container.querySelectorAll("[data-id]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const post = posts.find(p => p.id === btn.dataset.id);
+      if (post) {
+        const idx = posts.findIndex(p => p.id === btn.dataset.id);
+        currentIndex = idx >= 0 ? idx : 0;
+        selectPost(post);
+        renderFeed();
+      }
+    });
+  });
+}
+
+// ===== CASE SUMMARY =====
+function renderCaseSummary(post) {
+  const el = document.getElementById("caseSummaryText");
+  if (post) {
+    el.textContent = `پرونده @${post.username} انتخاب شده است.`;
+  } else {
+    el.textContent = "هیچ پرونده‌ای انتخاب نشده";
+  }
+}
+
+// ===== ACTIVITY FEED =====
+function renderActivityFeed() {
+  const feed = document.getElementById("activityFeed");
+  feed.innerHTML = activities.slice(0,5).map((item, i) => `
+    <div class="activity-item ${i === 0 ? "animate-in" : ""}">
+      <div class="activity-dot activity-dot-${item.type}"></div>
+      <span class="activity-time">${item.time}</span>
+      <span class="activity-text">${item.text}</span>
+    </div>
+  `).join("");
+}
+
+const newActivities = [
+  {text:"اسکن خودکار تکمیل شد", type:"info"},
+  {text:"پست جدید شناسایی شد", type:"info"},
+  {text:"هشدار محتوای زرد صادر شد", type:"danger"},
+  {text:"تحلیل ریسک بروزرسانی شد", type:"success"}
+];
+
+setInterval(() => {
+  const now = new Date();
+  const time = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+  const act = newActivities[Math.floor(Math.random() * newActivities.length)];
+  activities = [{time, text:act.text, type:act.type}, ...activities.slice(0,4)];
+  renderActivityFeed();
+}, 5000);
+
+// ===== RADAR ANIMATION =====
+setInterval(() => {
+  sweepAngle = (sweepAngle + 1.5) % 360;
+
+  radarUsers.forEach(user => {
+    const diff = Math.abs(sweepAngle - user.angle);
+    if (diff < 3 || diff > 357) {
+      visibleUsers.add(user.id);
+      setTimeout(() => {
+        visibleUsers.delete(user.id);
+        renderRadarUsers();
+      }, 8000);
+    }
+  });
+
+  drawRadar();
+  renderRadarUsers();
+}, 30);
+
+// ===== THEME TOGGLE =====
+document.getElementById("themeToggle").addEventListener("click", () => {
+  isDark = !isDark;
+  document.documentElement.classList.toggle("dark", isDark);
+  document.getElementById("themeIconMoon").style.display = isDark ? "none" : "";
+  document.getElementById("themeIconSun").style.display = isDark ? "" : "none";
+});
+
+// ===== NAVIGATION =====
+document.getElementById("prevBtn").addEventListener("click", () => goToSlide(currentIndex - 1));
+document.getElementById("nextBtn").addEventListener("click", () => goToSlide(currentIndex + 1));
+
+// Wheel
+document.querySelector(".feed-wrapper").addEventListener("wheel", (e) => {
+  e.preventDefault();
+  if (e.deltaY > 0) goToSlide(currentIndex + 1);
+  else goToSlide(currentIndex - 1);
+}, {passive: false});
+
+// ===== INITIAL RENDER =====
+renderFeed();
+renderRiskFilter();
+renderCatFilter();
+renderActivityFeed();
+renderRiskList();
+
+// Auto-select first post
+setTimeout(() => {
+  selectPost(posts[0]);
+  renderFeed();
+}, 100);
+</script>
+</body>
+</html>
