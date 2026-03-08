@@ -9,33 +9,33 @@
 <style>
 /* ===== CSS VARIABLES ===== */
 :root {
-  --background: #f7f8fc;
+  --background: #f3f5ff;
   --foreground: #1a1c2e;
   --card: #ffffff;
   --card-foreground: #1a1c2e;
   --primary: #4f6ef7;
   --primary-foreground: #ffffff;
-  --secondary: #f0f1f8;
+  --secondary: #eef0fb;
   --secondary-foreground: #3a3d5c;
-  --muted: #eef0f8;
+  --muted: #e8eaf6;
   --muted-foreground: #7b7f9e;
-  --border: #e8eaf5;
+  --border: #e2e5f5;
   --ring: #4f6ef7;
-  --radius: 1.25rem;
-  --glass-bg: rgba(255,255,255,0.65);
-  --glass-border: rgba(255,255,255,0.5);
-  --glass-shadow: rgba(0,0,0,0.06);
+  --radius: 1rem;
+  --glass-bg: rgba(255,255,255,0.75);
+  --glass-border: rgba(255,255,255,0.6);
+  --glass-shadow: rgba(79,110,247,0.06);
   --glass-blur: 40px;
-  --risk-high: #e05555;
-  --risk-high-bg: #fef2f2;
+  --risk-high: #dc2626;
+  --risk-high-bg: #fee2e2;
   --risk-mid: #d97706;
-  --risk-mid-bg: #fffbeb;
+  --risk-mid-bg: #fef3c7;
   --risk-low: #16a34a;
-  --risk-low-bg: #f0fdf4;
-  --mesh-1: rgba(139,92,246,0.25);
-  --mesh-2: rgba(59,130,246,0.2);
-  --mesh-3: rgba(20,184,166,0.18);
-  --mesh-4: rgba(251,146,60,0.15);
+  --risk-low-bg: #dcfce7;
+  --mesh-1: rgba(139,92,246,0.1);
+  --mesh-2: rgba(59,130,246,0.09);
+  --mesh-3: rgba(20,184,166,0.07);
+  --mesh-4: rgba(251,146,60,0.06);
 }
 
 .dark {
@@ -64,7 +64,7 @@
 
 /* ===== BASE RESET ===== */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { font-size: 14px; }
+html { font-size: 15px; }
 body {
   font-family: 'Vazirmatn', system-ui, sans-serif;
   background: var(--background);
@@ -95,12 +95,16 @@ body {
 }
 
 .glass-card {
-  background: var(--glass-bg);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius);
-  box-shadow: 0 4px 24px var(--glass-shadow), inset 0 1px 0 rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.9);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid rgba(226,229,245,0.8);
+  border-radius: 16px;
+  box-shadow: 0 2px 16px rgba(79,110,247,0.07);
+}
+.dark .glass-card {
+  background: rgba(22,25,34,0.9);
+  border-color: rgba(42,48,80,0.8);
 }
 
 /* ===== LAYOUT ===== */
@@ -280,38 +284,39 @@ main {
 }
 
 .filter-pill {
-  display: flex; align-items: center; gap: 8px;
-  padding: 8px 16px; border-radius: 999px;
-  background: rgba(255,255,255,0.5);
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: 999px;
+  background: rgba(255,255,255,0.88);
   backdrop-filter: blur(20px);
-  border: 1px solid rgba(255,255,255,0.3);
-  font-size: 0.8rem; font-weight: 500;
-  cursor: pointer; color: var(--foreground);
+  border: 1px solid rgba(255,255,255,0.5);
+  font-size: 0.82rem; font-weight: 500;
+  cursor: pointer; color: #1a1c2e;
   transition: all 0.2s; font-family: inherit;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+  white-space: nowrap;
 }
 .dark .filter-pill {
-  background: rgba(255,255,255,0.1);
-  border-color: rgba(255,255,255,0.1);
-  color: var(--foreground);
+  background: rgba(30,34,60,0.88);
+  border-color: rgba(255,255,255,0.12);
+  color: #e8eaf5;
 }
-.filter-pill:hover { transform: scale(1.05); }
-.filter-pill-label { color: var(--muted-foreground); }
-.filter-pill-value { font-weight: 700; }
+.filter-pill:hover { transform: scale(1.03); box-shadow: 0 4px 16px rgba(0,0,0,0.16); }
+.filter-pill-label { color: #7b7f9e; font-weight: 400; }
+.filter-pill-value { font-weight: 700; color: #1a1c2e; }
 .filter-pill-value.high { color: var(--risk-high); }
 .filter-pill-value.mid { color: var(--risk-mid); }
 .filter-pill-value.low { color: var(--risk-low); }
 
 .filter-dropdown {
-  background: var(--glass-bg);
+  background: rgba(255,255,255,0.97);
   backdrop-filter: blur(20px);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius);
+  border: 1px solid rgba(220,225,245,0.9);
+  border-radius: 16px;
   padding: 6px;
   display: flex; flex-wrap: wrap; gap: 4px;
   justify-content: flex-end;
-  box-shadow: 0 8px 32px var(--glass-shadow);
-  max-width: 320px;
+  box-shadow: 0 8px 32px rgba(79,110,247,0.12);
+  max-width: 340px;
 }
 
 .filter-option {
@@ -340,9 +345,9 @@ main {
 /* ===== ANALYSIS PANEL ===== */
 .analysis-panel {
   height: 100%; overflow-y: auto;
-  background: rgba(255,255,255,0.2);
+  background: rgba(243,245,255,0.6);
   backdrop-filter: blur(8px);
-  padding: 16px;
+  padding: 16px; gap: 0;
 }
 .dark .analysis-panel { background: rgba(0,0,0,0.15); }
 
@@ -358,11 +363,11 @@ main {
 }
 
 .analysis-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-.analysis-username { font-size: 1.1rem; font-weight: 700; color: var(--foreground); }
+.analysis-username { font-size: 1.15rem; font-weight: 700; color: var(--foreground); }
 
 .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .chip {
-  padding: 4px 12px; border-radius: 999px; font-size: 0.75rem;
+  padding: 5px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 500;
   background: var(--secondary); color: var(--secondary-foreground);
 }
 .chip-warning {
@@ -372,8 +377,8 @@ main {
 
 .score-grid { display: flex; gap: 8px; flex-wrap: wrap; }
 .score-chip {
-  padding: 6px 12px; border-radius: 8px;
-  font-size: 0.75rem; font-weight: 500;
+  padding: 7px 14px; border-radius: 999px;
+  font-size: 0.82rem; font-weight: 500;
   display: flex; align-items: center; gap: 6px;
 }
 .score-high { background: var(--risk-high-bg); color: var(--risk-high); }
@@ -382,44 +387,49 @@ main {
 
 .analysis-section { margin-bottom: 16px; }
 .section-title {
-  font-size: 0.7rem; font-weight: 600; letter-spacing: 0.05em;
-  text-transform: uppercase; color: var(--muted-foreground);
+  font-size: 0.8rem; font-weight: 600;
+  color: var(--muted-foreground);
   display: flex; align-items: center; gap: 6px;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
-.section-text { font-size: 0.875rem; color: var(--foreground); line-height: 1.7; }
+.section-text { font-size: 0.9rem; color: var(--foreground); line-height: 1.75; }
 .section-list { list-style: none; padding: 0; }
 .section-list li {
-  display: flex; gap: 8px; font-size: 0.875rem;
-  color: var(--foreground); line-height: 1.6; margin-bottom: 6px;
+  display: flex; gap: 8px; font-size: 0.9rem;
+  color: var(--foreground); line-height: 1.65; margin-bottom: 8px;
 }
 .bullet { color: var(--primary); flex-shrink: 0; margin-top: 2px; }
 .bullet-amber { color: #d97706; }
 
 .flags-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .flag-tag {
-  padding: 4px 10px; border-radius: 8px; font-size: 0.75rem;
-  background: var(--risk-mid-bg); color: var(--risk-mid);
-  border: 1px solid rgba(217,119,6,0.2);
+  padding: 5px 13px; border-radius: 999px; font-size: 0.8rem; font-weight: 500;
 }
+.flag-pink  { background: #fce7f3; color: #be185d; }
+.flag-yellow{ background: #fef9c3; color: #854d0e; }
+.flag-blue  { background: #dbeafe; color: #1d4ed8; }
+.flag-orange{ background: #ffedd5; color: #c2410c; }
+.flag-purple{ background: #f3e8ff; color: #7e22ce; }
+.flag-gray  { background: #f1f5f9; color: #475569; }
 
 .action-row { display: flex; gap: 8px; padding-top: 8px; }
 .action-btn {
-  flex: 1; padding: 10px 16px; border-radius: 12px;
-  background: var(--glass-bg); backdrop-filter: blur(10px);
-  border: 1px solid var(--glass-border);
-  color: var(--foreground); font-size: 0.8rem;
+  flex: 1; padding: 10px 16px; border-radius: 14px;
+  background: rgba(255,255,255,0.9);
+  border: 1px solid rgba(226,229,245,0.9);
+  color: var(--foreground); font-size: 0.85rem;
   font-family: inherit; cursor: pointer;
   display: flex; align-items: center; justify-content: center; gap: 6px;
   transition: all 0.2s;
+  box-shadow: 0 1px 8px rgba(0,0,0,0.06);
 }
-.action-btn:hover { background: rgba(255,255,255,0.8); }
+.action-btn:hover { background: #ffffff; box-shadow: 0 2px 12px rgba(79,110,247,0.1); }
 
 /* ===== RISK PILL IN ANALYSIS ===== */
 .risk-pill {
   display: flex; align-items: center; gap: 5px;
-  padding: 5px 10px; border-radius: 999px;
-  font-size: 0.75rem; font-weight: 500;
+  padding: 6px 14px; border-radius: 999px;
+  font-size: 0.82rem; font-weight: 600;
   flex-shrink: 0;
 }
 .risk-pill-danger { background: var(--risk-high-bg); color: var(--risk-high); }
@@ -519,8 +529,8 @@ canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !imp
 .risk-username { font-size: 0.8rem; font-weight: 600; color: var(--foreground); }
 .risk-desc { font-size: 0.7rem; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .risk-score {
-  padding: 4px 10px; border-radius: 8px;
-  font-size: 0.75rem; font-weight: 700;
+  padding: 5px 12px; border-radius: 999px;
+  font-size: 0.82rem; font-weight: 700;
 }
 
 /* ===== CASE SUMMARY ===== */
@@ -607,6 +617,14 @@ canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !imp
         <button class="nav-btn" id="prevBtn" disabled>▲</button>
         <button class="nav-btn" id="nextBtn">▼</button>
       </div>
+
+      <!-- Mute Button -->
+      <button class="nav-btn" id="muteBtn" style="position:absolute;top:72px;left:16px;z-index:20;width:36px;height:36px;" title="قطع/وصل صدا">
+        <svg id="muteIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+        </svg>
+      </button>
 
       <!-- Dots -->
       <div class="feed-dots" id="feedDots"></div>
@@ -765,6 +783,16 @@ const flagMap = {
   engagement_bait:"تعامل‌گیری", off_topic:"خارج از موضوع", heavy_promotion:"تبلیغ سنگین",
   yellow_content:"محتوای زرد", no_risk_management:"بدون مدیریت ریسک",
   oversimplified_get_rich_claim:"وعده پولدارشدن", no_flag:"بدون فلگ"
+};
+// Colors per flag type
+const flagColorMap = {
+  engagement_bait:"flag-pink",
+  yellow_content:"flag-yellow",
+  no_risk_management:"flag-blue",
+  heavy_promotion:"flag-orange",
+  oversimplified_get_rich_claim:"flag-purple",
+  off_topic:"flag-gray",
+  no_flag:"flag-gray"
 };
 
 // ===== STATE =====
@@ -939,7 +967,7 @@ function renderAnalysis(post) {
   if (a.flags && a.flags.length) {
     flagsHtml = `<div class="glass-card analysis-section" style="padding:12px">
       <div class="section-title">🚩 فلگ‌ها</div>
-      <div class="flags-row">${a.flags.map(f => `<span class="flag-tag">${flagMap[f] || f}</span>`).join("")}</div>
+      <div class="flags-row">${a.flags.map(f => `<span class="flag-tag ${flagColorMap[f] || 'flag-gray'}">${flagMap[f] || f}</span>`).join("")}</div>
     </div>`;
   }
 
@@ -1024,7 +1052,8 @@ function renderRiskFilter() {
       `).join("")}
     </div>`;
     container.querySelectorAll("[data-risk]").forEach(btn => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
         riskFilter = btn.dataset.risk;
         riskFilterOpen = false;
         renderRiskFilter();
@@ -1036,7 +1065,8 @@ function renderRiskFilter() {
       <span class="filter-pill-label">سطح ریسک:</span>
       <span class="filter-pill-value ${valueClass}">${selected ? selected.label : "همه"}</span>
     </button>`;
-    container.querySelector("#riskFilterBtn").addEventListener("click", () => {
+    container.querySelector("#riskFilterBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
       riskFilterOpen = true;
       catFilterOpen = false;
       renderRiskFilter();
@@ -1059,7 +1089,8 @@ function renderCatFilter() {
       `).join("")}
     </div>`;
     container.querySelectorAll("[data-cat]").forEach(btn => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
         catFilter = btn.dataset.cat;
         catFilterOpen = false;
         renderCatFilter();
@@ -1071,7 +1102,8 @@ function renderCatFilter() {
       <span class="filter-pill-label">دسته:</span>
       <span class="filter-pill-value">${selected ? selected.label : "همه"}</span>
     </button>`;
-    container.querySelector("#catFilterBtn").addEventListener("click", () => {
+    container.querySelector("#catFilterBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
       catFilterOpen = true;
       riskFilterOpen = false;
       renderCatFilter();
@@ -1291,6 +1323,20 @@ document.getElementById("themeToggle").addEventListener("click", () => {
   document.documentElement.classList.toggle("dark", isDark);
   document.getElementById("themeIconMoon").style.display = isDark ? "none" : "";
   document.getElementById("themeIconSun").style.display = isDark ? "" : "none";
+});
+
+// ===== MUTE TOGGLE =====
+let isMuted = true;
+document.getElementById("muteBtn").addEventListener("click", () => {
+  isMuted = !isMuted;
+  // Toggle all video elements in the feed
+  document.querySelectorAll(".slide video").forEach(v => { v.muted = isMuted; });
+  // Update icon
+  document.getElementById("muteIcon").innerHTML = isMuted
+    ? `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+       <line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>`
+    : `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+       <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>`;
 });
 
 // ===== NAVIGATION =====
